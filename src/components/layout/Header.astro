@@ -1,0 +1,62 @@
+---
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { label: 'FPS Test', href: '/' },
+  { label: 'Refresh Rate', href: '/refresh-rate-test/' },
+  { label: 'FPS Comparison', href: '/fps-comparison/' },
+  { label: 'FPS to ms', href: '/fps-to-ms/' },
+  { label: 'Guides', href: '/guides/' },
+];
+
+function isActive(href: string) {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<header class="sticky top-0 z-40 border-b border-gray-800/80 bg-[#090D14]/90 backdrop-blur-md">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+    <a href="/" class="flex items-center gap-2.5 text-slate-100 transition hover:opacity-90">
+      <img src="/favicon.svg" alt="FPS Test logo" width="28" height="28" class="h-7 w-7" />
+      <span class="text-base font-bold tracking-tight">FPS<span class="text-cyan-400">Test</span></span>
+    </a>
+
+    <nav aria-label="Main navigation" class="hidden items-center gap-1 md:flex">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class:list={[
+            'rounded-lg px-3 py-1.5 text-sm font-medium transition',
+            isActive(link.href)
+              ? 'bg-cyan-500/15 text-cyan-300'
+              : 'text-slate-300 hover:bg-slate-800/70 hover:text-white',
+          ]}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <details class="relative md:hidden">
+      <summary class="flex cursor-pointer list-none items-center rounded-lg border border-gray-800 bg-gray-900 px-3 py-1.5 text-sm font-medium text-slate-200">
+        Menu
+      </summary>
+      <div class="absolute right-0 mt-2 w-52 rounded-xl border border-gray-800 bg-[#111827] p-2 shadow-2xl">
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            class:list={[
+              'block rounded-lg px-3 py-2 text-sm font-medium',
+              isActive(link.href)
+                ? 'bg-cyan-500/15 text-cyan-300'
+                : 'text-slate-300 hover:bg-slate-800 hover:text-white',
+            ]}
+          >
+            {link.label}
+          </a>
+        ))}
+      </div>
+    </details>
+  </div>
+</header>

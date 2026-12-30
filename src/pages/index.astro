@@ -1,0 +1,93 @@
+---
+import ToolLayout from '../layouts/ToolLayout.astro';
+import FpsDashboard from '../components/tools/FpsDashboard';
+import FpsComparisonWidget from '../components/tools/FpsComparisonWidget';
+import RelatedTools from '../components/ui/RelatedTools.astro';
+
+const faqs = [
+  {
+    q: 'What does this online FPS test actually measure?',
+    a: 'It measures your browser animation frame rate using requestAnimationFrame and high-resolution Performance timestamps. This reflects how smoothly your browser and display pace frames together, rather than external 3D game engine FPS.',
+  },
+  {
+    q: 'Why is my FPS test stuck at 60 FPS on a 120Hz or 144Hz screen?',
+    a: 'Common causes include Safari default 60fps frame limiting on iOS/macOS, Windows or macOS display settings still set to 60Hz, battery saver mode, or disabled browser hardware acceleration.',
+  },
+  {
+    q: 'What is 1% Low FPS?',
+    a: '1% Low FPS is the average frame rate of the slowest 1% of frames during your test. Even if average FPS looks high, a low 1% Low value indicates micro-stutters or inconsistent frame pacing.',
+  },
+  {
+    q: 'Can a 60Hz monitor display 120 FPS?',
+    a: 'A 60Hz monitor can only physically refresh the image 60 times per second. While software may render faster internally, your browser and display will visually cap output around 60 frames per second.',
+  },
+];
+---
+
+<ToolLayout
+  title="FPS Test – Free Online FPS Checker & Frame Rate Test"
+  description="Test your FPS online for free. Check real-time browser frame rate, estimate your screen refresh rate, detect stutters, and compare 30, 60, 120 and 144 FPS."
+  heading="FPS Test"
+  subtitle="Check your real-time browser frame rate, estimated screen refresh rate, 1% Low FPS, and motion smoothness instantly."
+  appSchema={{
+    name: 'FPS Test – Online Frame Rate Checker',
+    description: 'Free real-time browser FPS test, 1% Low stutter analyzer, and refresh rate estimator.',
+  }}
+  faqSchema={faqs}
+>
+  <FpsDashboard client:load />
+
+  <div class="mt-8">
+    <FpsComparisonWidget client:visible compact={true} initialPresets={[30, 60, 120, 144]} />
+  </div>
+
+  <RelatedTools excludeHref="/" />
+
+  <!-- SEO Educational Content -->
+  <section class="mt-14 grid gap-8 lg:grid-cols-2">
+    <div class="rounded-2xl border border-gray-800 bg-[#111827] p-6">
+      <h2 class="text-xl font-bold text-white">How to Read Your FPS Test Results</h2>
+      <div class="prose-dark mt-3 text-sm">
+        <p>
+          <strong>Live FPS &amp; Average FPS</strong> show how many animation frames your browser renders each second. On a healthy desktop or phone, this number matches your active screen refresh rate (such as 60, 120, 144, or 240 FPS).
+        </p>
+        <p>
+          <strong>Frame Time (ms)</strong> is the exact interval between consecutive frames. Lower and steadier frame times feel smoother—for example, 60 FPS equals 16.67 ms per frame, while 144 FPS equals 6.94 ms.
+        </p>
+        <p>
+          <strong>1% Low FPS &amp; Stutters</strong> reveal hidden hitches. If your average is 144 FPS but your 1% Low drops below 90 FPS, background tabs, power saving modes, or GPU driver issues may be causing micro-stutters.
+        </p>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-gray-800 bg-[#111827] p-6">
+      <h2 class="text-xl font-bold text-white">Troubleshooting Common FPS Caps</h2>
+      <div class="prose-dark mt-3 text-sm">
+        <ul>
+          <li>
+            <strong>iPhone / MacBook Safari stuck at 60 FPS?</strong> Safari caps web animations at 60fps by default. Follow our <a href="/guides/safari-iphone-120hz-fps-test/">Safari 120Hz unlock guide</a>.
+          </li>
+          <li>
+            <strong>144Hz monitor showing 60Hz?</strong> Verify your OS display refresh rate and cable bandwidth in our <a href="/guides/why-is-my-monitor-stuck-at-60hz/">monitor 60Hz troubleshooting guide</a>.
+          </li>
+          <li>
+            <strong>Chrome or Edge capped at 60 FPS?</strong> Check hardware acceleration and battery saver settings in our <a href="/guides/browser-fps-capped-at-60/">browser FPS cap guide</a>.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="mt-12 rounded-2xl border border-gray-800 bg-[#111827] p-6 sm:p-8">
+    <h2 class="text-xl font-bold text-white">Frequently Asked Questions</h2>
+    <div class="mt-5 divide-y divide-gray-800">
+      {faqs.map((item) => (
+        <div class="py-4 first:pt-0 last:pb-0">
+          <h3 class="text-base font-semibold text-slate-100">{item.q}</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-400">{item.a}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</ToolLayout>

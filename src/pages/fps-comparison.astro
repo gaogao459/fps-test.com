@@ -1,0 +1,46 @@
+---
+import ToolLayout from '../layouts/ToolLayout.astro';
+import FpsComparisonWidget from '../components/tools/FpsComparisonWidget';
+import RelatedTools from '../components/ui/RelatedTools.astro';
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'FPS Comparison', url: '/fps-comparison/' },
+];
+---
+
+<ToolLayout
+  title="FPS Comparison – Compare 30, 60, 120, 144 & 240 FPS Online"
+  description="Visually compare 30 vs 60 FPS, 60 vs 120 FPS, and up to 360 FPS side by side in your browser. Customize speeds and test motion smoothness."
+  heading="FPS Comparison"
+  subtitle="Compare different frame rates side by side to see how 30, 60, 120, 144, and 240 FPS look in motion."
+  breadcrumbs={breadcrumbs}
+  appSchema={{
+    name: 'FPS Comparison Tool',
+    description: 'Side-by-side visual motion comparison for 15 to 360 FPS.',
+  }}
+>
+  <FpsComparisonWidget client:load compact={false} initialPresets={[30, 60, 120, 144]} />
+
+  <!-- Quick preset links -->
+  <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+    <span class="text-slate-400">Popular comparisons:</span>
+    <a href="/fps-comparison/?presets=30,60" class="rounded-lg border border-gray-800 bg-[#111827] px-3 py-1.5 text-cyan-300 hover:border-cyan-500/50">30 vs 60 FPS</a>
+    <a href="/fps-comparison/?presets=60,120" class="rounded-lg border border-gray-800 bg-[#111827] px-3 py-1.5 text-cyan-300 hover:border-cyan-500/50">60 vs 120 FPS</a>
+    <a href="/fps-comparison/?presets=60,144,240" class="rounded-lg border border-gray-800 bg-[#111827] px-3 py-1.5 text-cyan-300 hover:border-cyan-500/50">60 vs 144 vs 240 FPS</a>
+  </div>
+
+  <RelatedTools excludeHref="/fps-comparison/" />
+
+  <section class="mt-12 rounded-2xl border border-gray-800 bg-[#111827] p-6 sm:p-8">
+    <h2 class="text-xl font-bold text-white">Understanding Visual Differences Between Frame Rates</h2>
+    <div class="prose-dark mt-3 text-sm">
+      <p>
+        <strong>30 FPS vs 60 FPS</strong> is the most immediately noticeable jump: 60 FPS halves the time between frames (from 33.33 ms to 16.67 ms), dramatically reducing judder and making fast camera pans much clearer.
+      </p>
+      <p>
+        <strong>60 FPS vs 120/144 FPS</strong> further cuts motion blur and input latency, which is especially noticeable in competitive shooters and fast-scrolling interfaces—provided your monitor actually runs at 120Hz or higher. Verify your screen first with our <a href="/refresh-rate-test/">Refresh Rate Test</a>.
+      </p>
+    </div>
+  </section>
+</ToolLayout>

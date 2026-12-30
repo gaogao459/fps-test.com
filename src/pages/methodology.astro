@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Testing Methodology & Browser Limitations | FPS Test"
+  description="How fps-test.com measures browser FPS, 1% Low frame rate, and estimated screen refresh rate—and what web browsers can and cannot measure."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Methodology', url: '/methodology/' },
+  ]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <h1 class="text-3xl font-extrabold text-white">Testing Methodology</h1>
+    <div class="prose-dark mt-6">
+      <p>
+        <strong>fps-test.com</strong> runs entirely inside your browser using native Web APIs—specifically <code>window.requestAnimationFrame</code> and high-resolution <code>DOMHighResTimeStamp</code> deltas. No test data is sent to any server.
+      </p>
+      <h2>How Metrics Are Calculated</h2>
+      <ul>
+        <li><strong>Live FPS</strong>: Reciprocal of the rolling mean frame delta over the most recent 60 frames.</li>
+        <li><strong>Estimated Refresh Rate (Hz)</strong>: Derived from the median frame interval and snapped to standard display tiers (60, 75, 90, 120, 144, 165, 240, 360Hz) when within 3.5% tolerance.</li>
+        <li><strong>1% Low FPS</strong>: Average frame rate of the slowest 1% of frames recorded during the active session.</li>
+        <li><strong>Stutter Detection</strong>: Counts individual frames exceeding 1.6× the recent mean interval and longer than 20 ms, while discarding background-tab pauses via <code>visibilitychange</code>.</li>
+      </ul>
+      <h2>Important Browser Limitations</h2>
+      <ul>
+        <li>Web pages cannot directly read FPS from external 3D games or query your monitor's maximum hardware EDID capabilities.</li>
+        <li>Safari on iOS and macOS caps <code>requestAnimationFrame</code> at 60 FPS by default unless the 60fps Feature Flag is disabled.</li>
+        <li>Battery saver modes, disabled hardware acceleration, and background tabs can throttle browser frame pacing below your physical refresh rate.</li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

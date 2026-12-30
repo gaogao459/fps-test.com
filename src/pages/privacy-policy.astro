@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy Policy | FPS Test"
+  description="Privacy Policy for fps-test.com. All FPS and display tests run locally in your browser."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Privacy Policy', url: '/privacy-policy/' },
+  ]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <h1 class="text-3xl font-extrabold text-white">Privacy Policy</h1>
+    <div class="prose-dark mt-6">
+      <p>Last updated: December 30, 2026</p>
+      <p>
+        <strong>Local-First Testing:</strong> All FPS, refresh rate, and comparison calculations on fps-test.com run locally inside your web browser. We do not collect, transmit, or store your frame rate measurements or personal files.
+      </p>
+      <p>
+        <strong>Server &amp; Analytics Logs:</strong> Standard web hosting infrastructure (such as Cloudflare Pages) may process basic request metadata (IP address, user agent, requested URL) for security, DDoS protection, and aggregate traffic statistics.
+      </p>
+      <p>
+        <strong>Contact:</strong> If you have privacy questions, email <a href="mailto:contact@fps-test.com">contact@fps-test.com</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fps-test.com/sitemap-index.xml

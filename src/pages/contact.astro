@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Contact | FPS Test"
+  description="Get in touch with the fps-test.com team for bug reports, feature requests, or display testing feedback."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Contact', url: '/contact/' },
+  ]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <h1 class="text-3xl font-extrabold text-white">Contact</h1>
+    <div class="prose-dark mt-6">
+      <p>
+        Found a browser compatibility quirk, have a suggestion for a new display test, or want to report a bug? Reach out via email:
+      </p>
+      <p>
+        <strong>Email:</strong> <a href="mailto:contact@fps-test.com">contact@fps-test.com</a>
+      </p>
+      <p>
+        When reporting a measurement issue, pasting your <strong>Copy Diagnostic Report</strong> output from the <a href="/">FPS Test</a> page helps us diagnose browser and OS behavior much faster.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

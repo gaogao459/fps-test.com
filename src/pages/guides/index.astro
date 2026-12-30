@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const guides = (await getCollection('guides')).sort(
+  (a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime()
+);
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Guides', url: '/guides/' },
+];
+---
+
+<BaseLayout
+  title="FPS & Display Troubleshooting Guides | FPS Test"
+  description="Practical guides for fixing 60Hz monitor caps, unlocking Safari 120Hz, understanding 1% Low FPS, and optimizing browser frame pacing."
+  breadcrumbs={breadcrumbs}
+>
+  <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+    <header class="mb-10">
+      <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        FPS &amp; Display Guides
+      </h1>
+      <p class="mt-2.5 max-w-2xl text-slate-400">
+        Actionable troubleshooting checklists and technical explainers to help you get accurate FPS readings and unlock your display's full refresh rate.
+      </p>
+    </header>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      {guides.map((guide) => (
+        <a
+          href={`/guides/${guide.slug}/`}
+          class="group flex flex-col justify-between rounded-2xl border border-gray-800 bg-[#111827] p-6 transition hover:border-cyan-500/50"
+        >
+          <div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span class="rounded-full bg-cyan-500/15 px-2.5 py-0.5 font-medium text-cyan-300">
+                {guide.data.category}
+              </span>
+              <span>{guide.data.readingTime}</span>
+            </div>
+            <h2 class="mt-3 text-lg font-bold text-white group-hover:text-cyan-300">
+              {guide.data.title}
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">
+              {guide.data.description}
+            </p>
+          </div>
+          <div class="mt-4 text-xs font-semibold text-cyan-400">Read guide &rarr;</div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

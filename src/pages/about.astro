@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About FPS Test | fps-test.com"
+  description="About fps-test.com — fast, privacy-first browser tools for checking FPS, monitor refresh rate, and frame time consistency."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'About', url: '/about/' },
+  ]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <h1 class="text-3xl font-extrabold text-white">About fps-test.com</h1>
+    <div class="prose-dark mt-6">
+      <p>
+        <strong>fps-test.com</strong> is a lightweight, zero-install suite of browser-based frame rate and display diagnostic tools. Our goal is to help gamers, creators, and everyday users verify whether their monitors, phones, and browsers are delivering smooth frame pacing.
+      </p>
+      <p>
+        Every tool is built to run locally with minimal JavaScript overhead so the website itself never distorts your test results.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

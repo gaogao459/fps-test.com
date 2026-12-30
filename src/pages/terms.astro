@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Terms of Use | FPS Test"
+  description="Terms of Use for fps-test.com online FPS and display testing tools."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Terms of Use', url: '/terms/' },
+  ]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <h1 class="text-3xl font-extrabold text-white">Terms of Use</h1>
+    <div class="prose-dark mt-6">
+      <p>Last updated: December 30, 2026</p>
+      <p>
+        fps-test.com provides browser-based display and frame rate testing utilities for informational and diagnostic purposes on an "as-is" basis without warranties of any kind.
+      </p>
+      <p>
+        Because browser measurements depend on operating system settings, GPU drivers, power modes, and browser engines, results should be used as practical estimates rather than certified hardware laboratory measurements.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

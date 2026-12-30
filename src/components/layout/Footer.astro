@@ -1,0 +1,56 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-20 border-t border-gray-800/80 bg-[#070A10]">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <a href="/" class="flex items-center gap-2 text-slate-100">
+          <img src="/favicon.svg" alt="FPS Test" width="24" height="24" class="h-6 w-6" />
+          <span class="font-bold tracking-tight">FPS<span class="text-cyan-400">Test</span></span>
+        </a>
+        <p class="mt-3 text-sm leading-relaxed text-slate-400">
+          Free browser-based FPS, refresh rate, and motion smoothness testing tools. Runs locally in your browser with zero installs.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Testing Tools</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-400">
+          <li><a href="/" class="hover:text-cyan-300">FPS Test</a></li>
+          <li><a href="/refresh-rate-test/" class="hover:text-cyan-300">Refresh Rate Test</a></li>
+          <li><a href="/fps-comparison/" class="hover:text-cyan-300">FPS Comparison</a></li>
+          <li><a href="/fps-to-ms/" class="hover:text-cyan-300">FPS to ms Calculator</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Troubleshooting Guides</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-400">
+          <li><a href="/guides/why-is-my-monitor-stuck-at-60hz/" class="hover:text-cyan-300">Monitor Stuck at 60Hz</a></li>
+          <li><a href="/guides/safari-iphone-120hz-fps-test/" class="hover:text-cyan-300">Safari 60fps Limit Fix</a></li>
+          <li><a href="/guides/browser-fps-capped-at-60/" class="hover:text-cyan-300">Browser FPS Capped at 60</a></li>
+          <li><a href="/guides/fps-vs-hz/" class="hover:text-cyan-300">FPS vs Hz Explained</a></li>
+          <li><a href="/guides/what-is-1-percent-low-fps/" class="hover:text-cyan-300">What Is 1% Low FPS?</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Project & Legal</h3>
+        <ul class="mt-3 space-y-2 text-sm text-slate-400">
+          <li><a href="/methodology/" class="hover:text-cyan-300">Testing Methodology</a></li>
+          <li><a href="/about/" class="hover:text-cyan-300">About</a></li>
+          <li><a href="/contact/" class="hover:text-cyan-300">Contact</a></li>
+          <li><a href="/privacy-policy/" class="hover:text-cyan-300">Privacy Policy</a></li>
+          <li><a href="/terms/" class="hover:text-cyan-300">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-gray-800/80 pt-6 text-xs text-slate-500 sm:flex-row">
+      <p>&copy; {year} fps-test.com. All rights reserved.</p>
+      <p>Browser measurements reflect requestAnimationFrame pacing, not external game engines.</p>
+    </div>
+  </div>
+</footer>

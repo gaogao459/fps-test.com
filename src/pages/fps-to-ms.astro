@@ -1,0 +1,63 @@
+---
+import ToolLayout from '../layouts/ToolLayout.astro';
+import FpsToMsCalculator from '../components/tools/FpsToMsCalculator';
+import RelatedTools from '../components/ui/RelatedTools.astro';
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'FPS to ms Calculator', url: '/fps-to-ms/' },
+];
+
+const referenceRows = [
+  { fps: 24, ms: '41.67 ms', use: 'Cinema standard' },
+  { fps: 30, ms: '33.33 ms', use: 'Console quality mode / video' },
+  { fps: 60, ms: '16.67 ms', use: 'Standard desktop & gaming baseline' },
+  { fps: 90, ms: '11.11 ms', use: 'VR baseline & mid-high refresh phones' },
+  { fps: 120, ms: '8.33 ms', use: 'ProMotion / modern console 120Hz' },
+  { fps: 144, ms: '6.94 ms', use: 'Popular PC gaming monitors' },
+  { fps: 165, ms: '6.06 ms', use: 'High-refresh 1440p gaming monitors' },
+  { fps: 240, ms: '4.17 ms', use: 'Competitive esports displays' },
+  { fps: 360, ms: '2.78 ms', use: 'Pro esports displays' },
+  { fps: 480, ms: '2.08 ms', use: 'Ultra-high refresh OLED displays' },
+];
+---
+
+<ToolLayout
+  title="FPS to ms Calculator – Frame Time Converter"
+  description="Convert FPS to milliseconds (ms) or frame time to FPS instantly. Includes a complete frame time reference chart for 30, 60, 120, 144, 240, and 360 FPS."
+  heading="FPS to ms Calculator"
+  subtitle="Instantly convert frames per second (FPS) to frame time in milliseconds (ms) and vice versa."
+  breadcrumbs={breadcrumbs}
+  appSchema={{
+    name: 'FPS to ms Frame Time Calculator',
+    description: 'Bidirectional converter between Frames Per Second (FPS) and Frame Time in milliseconds (ms).',
+  }}
+>
+  <FpsToMsCalculator client:load />
+
+  <section class="mt-10 rounded-2xl border border-gray-800 bg-[#111827] p-6">
+    <h2 class="text-xl font-bold text-white">FPS to Milliseconds Reference Table</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-800 text-xs uppercase text-slate-400">
+            <th class="py-2.5 pr-4">FPS</th>
+            <th class="py-2.5 pr-4">Frame Time (ms)</th>
+            <th class="py-2.5">Common Use Case</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-800/70">
+          {referenceRows.map((row) => (
+            <tr>
+              <td class="py-2.5 pr-4 font-mono font-semibold text-white">{row.fps} FPS</td>
+              <td class="py-2.5 pr-4 font-mono text-cyan-300">{row.ms}</td>
+              <td class="py-2.5 text-slate-400">{row.use}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <RelatedTools excludeHref="/fps-to-ms/" />
+</ToolLayout>

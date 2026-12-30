@@ -1,0 +1,47 @@
+---
+interface Props {
+  excludeHref?: string;
+}
+
+const { excludeHref = '' } = Astro.props;
+
+const tools = [
+  {
+    name: 'FPS Test',
+    href: '/',
+    desc: 'Real-time browser frame rate, 1% Low FPS, stutter detection, and 30s stability test.',
+  },
+  {
+    name: 'Refresh Rate Test',
+    href: '/refresh-rate-test/',
+    desc: 'Check your monitor Hz online, measure frame pacing cadence, and troubleshoot 60Hz caps.',
+  },
+  {
+    name: 'FPS Comparison',
+    href: '/fps-comparison/',
+    desc: 'Visually compare 30, 60, 120, 144, and 240 FPS motion smoothness side by side.',
+  },
+  {
+    name: 'FPS to ms Calculator',
+    href: '/fps-to-ms/',
+    desc: 'Convert frames per second to frame time in milliseconds and vice versa.',
+  },
+].filter((t) => t.href !== excludeHref);
+---
+
+<section class="mt-12">
+  <h2 class="text-xl font-bold text-white">More Display &amp; FPS Tools</h2>
+  <div class="mt-4 grid gap-4 sm:grid-cols-3">
+    {tools.map((tool) => (
+      <a
+        href={tool.href}
+        class="group rounded-2xl border border-gray-800 bg-[#111827] p-5 transition hover:border-cyan-500/50"
+      >
+        <div class="font-semibold text-white group-hover:text-cyan-300">
+          {tool.name} &rarr;
+        </div>
+        <p class="mt-1.5 text-xs leading-relaxed text-slate-400">{tool.desc}</p>
+      </a>
+    ))}
+  </div>
+</section>

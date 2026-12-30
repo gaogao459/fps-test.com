@@ -1,0 +1,64 @@
+---
+import ToolLayout from '../layouts/ToolLayout.astro';
+import RefreshRateTool from '../components/tools/RefreshRateTool';
+import RelatedTools from '../components/ui/RelatedTools.astro';
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Refresh Rate Test', url: '/refresh-rate-test/' },
+];
+
+const faqs = [
+  {
+    q: 'How accurate is an online refresh rate test?',
+    a: 'It accurately measures the refresh cadence delivered to your browser tab via requestAnimationFrame. Keep the tab in the foreground and close heavy background workloads for the cleanest reading.',
+  },
+  {
+    q: 'Why does my 144Hz or 165Hz monitor test at 60Hz?',
+    a: 'Windows and macOS often default external displays to 60Hz. Older HDMI cables or hubs can also restrict bandwidth. Check your OS Display Settings to select the highest supported refresh rate.',
+  },
+];
+---
+
+<ToolLayout
+  title="Refresh Rate Test – Check Your Monitor Hz Online"
+  description="Test your monitor refresh rate (Hz) online in seconds. Check whether your screen runs at 60Hz, 120Hz, 144Hz, 165Hz, or 240Hz and fix 60Hz caps."
+  heading="Refresh Rate Test (Hz)"
+  subtitle="Measure your active display refresh rate in Hertz (Hz) and verify whether your high-refresh monitor is properly enabled."
+  breadcrumbs={breadcrumbs}
+  appSchema={{
+    name: 'Refresh Rate Test (Hz Checker)',
+    description: 'Check monitor refresh rate in Hertz online using browser frame pacing.',
+  }}
+  faqSchema={faqs}
+>
+  <RefreshRateTool client:load />
+
+  <RelatedTools excludeHref="/refresh-rate-test/" />
+
+  <section class="mt-12 rounded-2xl border border-gray-800 bg-[#111827] p-6 sm:p-8">
+    <h2 class="text-xl font-bold text-white">How to Enable Higher Refresh Rates</h2>
+    <div class="prose-dark mt-4 grid gap-6 text-sm sm:grid-cols-2">
+      <div>
+        <h3>Windows 11 / 10</h3>
+        <p>
+          Open <strong>Settings → System → Display → Advanced display</strong>, then choose your highest refresh rate under <strong>Choose a refresh rate</strong>.
+        </p>
+        <h3>macOS (ProMotion &amp; External Displays)</h3>
+        <p>
+          Open <strong>System Settings → Displays</strong> and set Refresh Rate to <strong>ProMotion</strong> or your monitor's native Hz.
+        </p>
+      </div>
+      <div>
+        <h3>iPhone / iPad Pro (Safari)</h3>
+        <p>
+          Safari caps web pages at 60fps by default. Read our step-by-step <a href="/guides/safari-iphone-120hz-fps-test/">Safari 120Hz guide</a> to unlock full 120Hz testing.
+        </p>
+        <h3>Still Stuck at 60Hz?</h3>
+        <p>
+          See our complete checklist in <a href="/guides/why-is-my-monitor-stuck-at-60hz/">Why Is My Monitor Stuck at 60Hz?</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</ToolLayout>
