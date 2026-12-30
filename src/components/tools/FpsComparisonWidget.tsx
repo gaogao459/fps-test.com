@@ -17,6 +17,16 @@ export default function FpsComparisonWidget({
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [detectedHz, setDetectedHz] = useState<number>(0);
 
+  const [background, setBackground] = useState('#090D14');
+  const [shape, setShape] = useState('Circle');
+  const [testing, setTesting] = useState(false);
+  useEffect(() => {
+    const sync = () => setTesting(document.documentElement.dataset.fpsTesting === 'true');
+    sync();
+    document.addEventListener('fps-testing', sync);
+    return () => document.removeEventListener('fps-testing', sync);
+  }, []);
+
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -56,7 +66,7 @@ export default function FpsComparisonWidget({
 
   // Animation loop
   useEffect(() => {
-    if (!isVisible || paused) return;
+    if (!isVisible || paused || testing) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -66,8 +76,6 @@ export default function FpsComparisonWidget({
     let startTime = 0;
     let frameCount = 0;
     let hzSampleStart = 0;
-    const laneLastDraw = lanes.map(() => 0);
-    const lanePositions = lanes.map(() => 0);
 
     const rowHeight = 64;
     canvas.height = lanes.length * rowHeight;
@@ -80,14 +88,16 @@ export default function FpsComparisonWidget({
 
       // Estimate current screen Hz from rAF cadence
       frameCount++;
-      if (now - hzSampleStart >= 1000 && detectedHz === 0) {
-        const est = Math.round((frameCount * 1000) / (now - hzSampleStart));
+      if (now - hzSampleStart >= 1000) {
+        const est = Math.round(((frameCount - 1) * 1000) / (now - hzSampleStart));
         setDetectedHz(est);
+        frameCount = 1;
+        hzSampleStart = now;
       }
 
       const w = canvas.width;
       const h = canvas.height;
-      ctx.fillStyle = '#090D14';
+      ctx.fillStyle = background;
       ctx.fillRect(0, 0, w, h);
 
       const elapsedSec = (now - startTime) / 1000;
@@ -95,12 +105,9 @@ export default function FpsComparisonWidget({
 
       lanes.forEach((fps, idx) => {
         const y = idx * rowHeight;
-        const interval = 1000 / fps;
-
-        if (laneLastDraw[idx] === 0 || now - laneLastDraw[idx] >= interval) {
-          laneLastDraw[idx] = now;
-          lanePositions[idx] = ((elapsedSec * speed) % trackWidth) + 96;
-        }
+        // Quantize absolute time so fractional intervals never accumulate drift.
+        const frame = Math.round(elapsedSec * fps);
+        const x = ((frame * speed / fps) % trackWidth) + 96;
 
         // Divider
         if (idx > 0) {
@@ -127,10 +134,12 @@ export default function FpsComparisonWidget({
         ctx.stroke();
 
         // Moving object
-        const x = lanePositions[idx];
+
         ctx.fillStyle = fps >= 120 ? '#22D3EE' : fps >= 60 ? '#22C55E' : '#F59E0B';
         ctx.beginPath();
-        ctx.arc(x, y + rowHeight / 2, 12, 0, Math.PI * 2);
+        if (shape === "Square") ctx.rect(x - 12, y + 20, 24, 24);
+        else if (shape === "Bar") ctx.rect(x - 5, y + 10, 10, 44);
+        else ctx.arc(x, y + rowHeight / 2, 12, 0, Math.PI * 2);
         ctx.fill();
 
         // Inner crisp dot for motion clarity
@@ -145,7 +154,7 @@ export default function FpsComparisonWidget({
 
     rafId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(rafId);
-  }, [isVisible, paused, lanes, speed, detectedHz]);
+  }, [isVisible, paused, lanes, speed, background, shape, testing]);
 
   function updateLane(index: number, value: number) {
     setLanes((prev) => prev.map((v, i) => (i === index ? value : v)));
@@ -172,17 +181,18 @@ export default function FpsComparisonWidget({
             {compact ? 'Visual FPS Comparison' : 'Interactive Frame Rate Comparison'}
           </h2>
           <p class="text-xs text-slate-400">
-            Animations run only while visible on screen to avoid affecting main FPS measurements.
+            {testing ? 'Animation paused during the stability test.' : 'Tracks show target FPS. Visible motion depends on browser cadence.'}
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            disabled={testing}
             onClick={() => setPaused((p) => !p)}
             class="cursor-pointer rounded-lg border border-gray-700 bg-gray-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-gray-700"
           >
-            {paused ? 'Resume' : 'Pause'}
+            {testing ? 'Paused' : paused ? 'Resume' : 'Pause'}
           </button>
           {!compact && (
             <button
@@ -214,6 +224,7 @@ export default function FpsComparisonWidget({
                 onChange={(e) => updateLane(idx, Number((e.target as HTMLSelectElement).value))}
                 class="rounded-md border border-gray-700 bg-gray-900 px-2 py-1 font-mono text-white"
               >
+                {!AVAILABLE_FPS.includes(fps) && <option value={fps}>{fps} FPS</option>}
                 {AVAILABLE_FPS.map((opt) => (
                   <option key={opt} value={opt}>
                     {opt} FPS
@@ -223,6 +234,10 @@ export default function FpsComparisonWidget({
             </label>
           ))}
 
+          <label>Background <select class="rounded bg-gray-800 p-2" value={background} onChange={e => setBackground(e.currentTarget.value)}><option value="#090D14">Night</option><option value="#374151">Slate</option><option value="#000000">Black</option></select></label>
+          <label>Object <select class="rounded bg-gray-800 p-2" value={shape} onChange={e => setShape(e.currentTarget.value)}><option>Circle</option><option>Square</option><option>Bar</option></select></label>
+          <button disabled={lanes.length >= 4} class="disabled:opacity-40" onClick={() => setLanes([...lanes, 60])}>+ Track</button>
+          <button disabled={lanes.length <= 2} class="disabled:opacity-40" onClick={() => setLanes(lanes.slice(0,-1))}>− Track</button>
           <label class="ml-auto flex items-center gap-2 text-slate-300">
             <span>Speed:</span>
             <input

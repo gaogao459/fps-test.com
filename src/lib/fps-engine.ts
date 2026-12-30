@@ -31,11 +31,12 @@ export class FpsEngine {
   private paused = false;
   private lastTimestamp = 0;
   private lastEmitTime = 0;
-  private startTime = 0;
+  private activeMs = 0;
+  private timed = false;
 
   // Rolling window of recent frame deltas (ms)
   private recentDeltas: number[] = [];
-  // All valid deltas for session stats (capped at 4000 to bound memory)
+  // All valid deltas for session stats (continuous mode capped at 4000 to bound memory)
   private sessionDeltas: number[] = [];
   private history: number[] = [];
   private totalFrames = 0;
@@ -56,7 +57,7 @@ export class FpsEngine {
     this.paused = document.hidden;
     this.lastTimestamp = 0;
     this.lastEmitTime = 0;
-    this.startTime = performance.now();
+    this.activeMs = 0;
     document.addEventListener('visibilitychange', this.boundVisibilityHandler);
     this.rafId = requestAnimationFrame(this.tick);
   }
@@ -70,7 +71,8 @@ export class FpsEngine {
     document.removeEventListener('visibilitychange', this.boundVisibilityHandler);
   }
 
-  public reset(): void {
+  public reset(timed = false): void {
+    this.timed = timed;
     this.recentDeltas = [];
     this.sessionDeltas = [];
     this.history = [];
@@ -78,8 +80,8 @@ export class FpsEngine {
     this.stutterCount = 0;
     this.lastTimestamp = 0;
     this.lastEmitTime = 0;
-    this.startTime = performance.now();
-    this.emitSnapshot(performance.now());
+    this.activeMs = 0;
+    this.emitSnapshot();
   }
 
   private handleVisibilityChange(): void {
@@ -88,7 +90,7 @@ export class FpsEngine {
       // Reset timestamp so the background gap is not counted as a huge frame delta
       this.lastTimestamp = 0;
     } else {
-      this.emitSnapshot(performance.now());
+      this.emitSnapshot();
     }
   }
 
@@ -98,8 +100,9 @@ export class FpsEngine {
     if (!this.paused) {
       if (this.lastTimestamp > 0) {
         const delta = timestamp - this.lastTimestamp;
-        // Ignore obviously invalid spikes (> 250ms, e.g. tab resume or OS sleep)
-        if (delta > 0.5 && delta < 250) {
+        // Exclude likely sleep gaps.
+        if (delta > 0 && delta < 5000) {
+          this.activeMs += delta;
           this.totalFrames++;
           this.recentDeltas.push(delta);
           if (this.recentDeltas.length > 60) {
@@ -107,15 +110,15 @@ export class FpsEngine {
           }
 
           this.sessionDeltas.push(delta);
-          if (this.sessionDeltas.length > 4000) {
+          if (!this.timed && this.sessionDeltas.length > 4000) {
             this.sessionDeltas.shift();
           }
 
-          // Detect stutter relative to recent median
+          // Detect stutter relative to prior mean
           if (this.recentDeltas.length >= 15) {
             const recentAvg =
-              this.recentDeltas.reduce((a, b) => a + b, 0) / this.recentDeltas.length;
-            if (delta > recentAvg * 1.6 && delta > 20) {
+              (this.recentDeltas.reduce((a, b) => a + b, 0) - delta) / (this.recentDeltas.length - 1);
+            if (delta > recentAvg * 1.6) {
               this.stutterCount++;
             }
           }
@@ -123,24 +126,24 @@ export class FpsEngine {
       }
       this.lastTimestamp = timestamp;
 
-      if (this.lastEmitTime === 0 || timestamp - this.lastEmitTime >= this.emitIntervalMs) {
+      if ((this.timed && this.activeMs >= 30000) || this.lastEmitTime === 0 || timestamp - this.lastEmitTime >= this.emitIntervalMs) {
         this.lastEmitTime = timestamp;
-        this.emitSnapshot(timestamp);
+        this.emitSnapshot();
       }
     }
 
-    this.rafId = requestAnimationFrame(this.tick);
+    if (this.running) this.rafId = requestAnimationFrame(this.tick);
   };
 
-  private emitSnapshot(now: number): void {
+  private emitSnapshot(): void {
     if (this.paused) {
-      this.onUpdate(this.buildSnapshot(now, 'paused'));
+      this.onUpdate(this.buildSnapshot('paused'));
       return;
     }
-    this.onUpdate(this.buildSnapshot(now));
+    this.onUpdate(this.buildSnapshot());
   }
 
-  private buildSnapshot(now: number, forcedStatus?: FpsSnapshot['status']): FpsSnapshot {
+  private buildSnapshot(forcedStatus?: FpsSnapshot['status']): FpsSnapshot {
     const recentCount = this.recentDeltas.length;
     const sessionCount = this.sessionDeltas.length;
 
@@ -154,7 +157,7 @@ export class FpsEngine {
         estimatedHz: 0,
         stutterCount: 0,
         totalFrames: this.totalFrames,
-        elapsedSec: Math.max(0, (now - this.startTime) / 1000),
+        elapsedSec: this.activeMs / 1000,
         status: forcedStatus ?? 'measuring',
         history: [...this.history],
         deltaHistogram: [],
@@ -169,7 +172,8 @@ export class FpsEngine {
 
     // Sort a copy for median & 1% low
     const sorted = [...this.sessionDeltas].sort((a, b) => a - b);
-    const medianDelta = sorted[Math.floor(sorted.length / 2)];
+    const recent = [...this.recentDeltas].sort((a,b)=>a-b);
+    const medianDelta = recent[Math.floor(recent.length / 2)];
     const estimatedHz = snapToStandardHz(1000 / medianDelta);
 
     // 1% low = slowest 1% of frames (highest deltas)
@@ -192,9 +196,9 @@ export class FpsEngine {
 
     let status: FpsSnapshot['status'] = forcedStatus ?? 'measuring';
     if (!forcedStatus) {
-      if (this.totalFrames < 30) {
+      if (this.activeMs < 3000 || this.totalFrames < 30) {
         status = 'measuring';
-      } else if (jitterMs <= 2.5 && liveFps >= estimatedHz * 0.92) {
+      } else if (estimatedHz >= 24 && jitterMs <= medianDelta * 0.15 && Math.abs(liveFps / estimatedHz - 1) < 0.08) {
         status = 'stable';
       } else {
         status = 'fluctuating';
@@ -207,10 +211,10 @@ export class FpsEngine {
       onePercentLow,
       frameTimeMs: recentMean,
       jitterMs,
-      estimatedHz,
+      estimatedHz: status === 'stable' ? estimatedHz : 0,
       stutterCount: this.stutterCount,
       totalFrames: this.totalFrames,
-      elapsedSec: Math.max(0, (now - this.startTime) / 1000),
+      elapsedSec: this.activeMs / 1000,
       status,
       history: [...this.history],
       deltaHistogram: sorted.slice(-120),

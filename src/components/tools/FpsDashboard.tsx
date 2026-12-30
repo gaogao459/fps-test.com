@@ -64,6 +64,16 @@ export default function FpsDashboard() {
     };
   }, []);
 
+  useEffect(() => {
+    if (testMode !== '30s') return;
+    document.documentElement.dataset.fpsTesting = 'true';
+    document.dispatchEvent(new Event('fps-testing'));
+    return () => {
+      delete document.documentElement.dataset.fpsTesting;
+      document.dispatchEvent(new Event('fps-testing'));
+    };
+  }, [testMode]);
+
   function handleReset() {
     setTestMode('continuous');
     setCountdown(30);
@@ -76,7 +86,7 @@ export default function FpsDashboard() {
     setTestMode('30s');
     setCountdown(30);
     engineRef.current?.stop();
-    engineRef.current?.reset();
+    engineRef.current?.reset(true);
     engineRef.current?.start();
   }
 
@@ -143,9 +153,9 @@ export default function FpsDashboard() {
       {/* Secondary Metrics Grid */}
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div class="rounded-xl border border-gray-800/90 bg-[#090D14] p-3.5 text-center">
-          <div class="text-xs text-slate-400">Estimated Hz</div>
+          <div class="text-xs text-slate-400">Browser Hz (est.)</div>
           <div class="mt-1 font-mono text-xl font-bold text-white tabular-nums">
-            {snap.estimatedHz > 0 ? `${snap.estimatedHz} Hz` : '--'}
+            {snap.estimatedHz > 0 ? `${snap.estimatedHz} Hz` : snap.status === 'fluctuating' ? 'Uncertain' : '--'}
           </div>
         </div>
         <div class="rounded-xl border border-gray-800/90 bg-[#090D14] p-3.5 text-center">

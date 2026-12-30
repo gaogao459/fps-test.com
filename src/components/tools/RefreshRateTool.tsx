@@ -44,7 +44,7 @@ export default function RefreshRateTool() {
   return (
     <div class="rounded-2xl border border-gray-800 bg-[#111827] p-5 shadow-2xl sm:p-8">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <span>Status: {snap?.status === 'stable' ? 'Locked & Stable' : 'Sampling refresh cadence...'}</span>
+        <span>Status: {snap?.status === 'stable' ? 'Stable browser estimate' : snap?.status === 'paused' ? 'Paused' : snap?.status === 'fluctuating' ? 'Unreliable cadence · close other apps and retry' : 'Sampling for at least 3 seconds...'}</span>
         <span>{env.browser} · {env.os} · {env.screenRes}</span>
       </div>
 
@@ -54,7 +54,7 @@ export default function RefreshRateTool() {
           <span class="ml-2 text-3xl text-cyan-400 sm:text-4xl">Hz</span>
         </div>
         <div class="mt-2 font-mono text-sm text-slate-400 tabular-nums">
-          Exact cadence: {snap && snap.liveFps > 0 ? `${snap.liveFps.toFixed(2)} Hz` : '--'} · Interval:{' '}
+          Browser cadence: {snap && snap.liveFps > 0 ? `${snap.liveFps.toFixed(2)} FPS` : '--'} · Interval:{' '}
           {snap && snap.frameTimeMs > 0 ? `${snap.frameTimeMs.toFixed(2)} ms` : '--'}
         </div>
       </div>
