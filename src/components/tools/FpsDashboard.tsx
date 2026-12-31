@@ -191,7 +191,7 @@ export default function FpsDashboard() {
           ref={canvasRef}
           width={800}
           height={130}
-          class="h-[110px] w-full rounded-lg sm:h-[130px]"
+          class="h-[110px] w-full touch-pan-y rounded-lg sm:h-[130px]"
           aria-label="Real-time FPS line graph"
         />
       </div>

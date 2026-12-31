@@ -16,6 +16,12 @@ export interface Props {
     description: string;
     applicationCategory?: string;
   };
+  articleSchema?: {
+    headline: string;
+    description: string;
+    datePublished: string;
+    dateModified?: string;
+  };
   faqSchema?: Array<{ q: string; a: string }>;
 }
 
@@ -27,12 +33,14 @@ const {
   noindex = false,
   breadcrumbs = [],
   appSchema,
+  articleSchema,
   faqSchema,
 } = Astro.props;
 
 const siteUrl = 'https://fps-test.com';
 const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
 const canonicalUrl = new URL(normalizedPath, siteUrl).toString();
+const ogImageUrl = new URL('/og-image.png', siteUrl).toString();
 
 const structuredData: Record<string, unknown>[] = [];
 
@@ -66,6 +74,29 @@ if (appSchema) {
   });
 }
 
+if (articleSchema) {
+  structuredData.push({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: articleSchema.headline,
+    description: articleSchema.description,
+    datePublished: articleSchema.datePublished,
+    dateModified: articleSchema.dateModified ?? articleSchema.datePublished,
+    mainEntityOfPage: canonicalUrl,
+    image: ogImageUrl,
+    author: {
+      '@type': 'Organization',
+      name: 'FPS Test',
+      url: siteUrl,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'FPS Test',
+      url: siteUrl,
+    },
+  });
+}
+
 if (faqSchema && faqSchema.length > 0) {
   structuredData.push({
     '@context': 'https://schema.org',
@@ -86,22 +117,30 @@ if (faqSchema && faqSchema.length > 0) {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonicalUrl} />
+{!noindex && <link rel="canonical" href={canonicalUrl} />}
+{!noindex && <link rel="alternate" hreflang="en" href={canonicalUrl} />}
+{!noindex && <link rel="alternate" hreflang="x-default" href={canonicalUrl} />}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta name="theme-color" content="#090D14" />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
 <!-- Open Graph -->
 <meta property="og:type" content={ogType} />
+<meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="FPS Test" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="FPS Test — Online Frame Rate & Refresh Rate Checker" />
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
 
 {structuredData.map((schema) => (
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />

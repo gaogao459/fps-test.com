@@ -35,6 +35,12 @@ const breadcrumbs = [
   description={description}
   ogType="article"
   breadcrumbs={breadcrumbs}
+  articleSchema={{
+    headline: title,
+    description,
+    datePublished: pubDate,
+    dateModified: updatedDate ?? pubDate,
+  }}
 >
   <article class="mx-auto max-w-3xl px-4 pt-10 pb-8 sm:px-6">
     <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-xs text-slate-400">

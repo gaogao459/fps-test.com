@@ -38,16 +38,16 @@ function isActive(href: string) {
       ))}
     </nav>
 
-    <details class="relative md:hidden">
-      <summary class="flex cursor-pointer list-none items-center rounded-lg border border-gray-800 bg-gray-900 px-3 py-1.5 text-sm font-medium text-slate-200">
+    <details id="mobile-nav-menu" class="relative md:hidden">
+      <summary class="flex min-h-[44px] cursor-pointer list-none items-center rounded-lg border border-gray-800 bg-gray-900 px-3.5 py-2 text-sm font-medium text-slate-200">
         Menu
       </summary>
-      <div class="absolute right-0 mt-2 w-52 rounded-xl border border-gray-800 bg-[#111827] p-2 shadow-2xl">
+      <div class="absolute right-0 mt-2 w-56 rounded-xl border border-gray-800 bg-[#111827] p-2 shadow-2xl">
         {navLinks.map((link) => (
           <a
             href={link.href}
             class:list={[
-              'block rounded-lg px-3 py-2 text-sm font-medium',
+              'flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium',
               isActive(link.href)
                 ? 'bg-cyan-500/15 text-cyan-300'
                 : 'text-slate-300 hover:bg-slate-800 hover:text-white',
@@ -60,3 +60,12 @@ function isActive(href: string) {
     </details>
   </div>
 </header>
+
+<script is:inline>
+  document.addEventListener('click', (event) => {
+    const menu = document.getElementById('mobile-nav-menu');
+    if (menu && menu.hasAttribute('open') && !menu.contains(event.target)) {
+      menu.removeAttribute('open');
+    }
+  });
+</script>

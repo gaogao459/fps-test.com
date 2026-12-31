@@ -16,6 +16,12 @@ export interface Props {
     description: string;
     applicationCategory?: string;
   };
+  articleSchema?: {
+    headline: string;
+    description: string;
+    datePublished: string;
+    dateModified?: string;
+  };
   faqSchema?: Array<{ q: string; a: string }>;
 }
 

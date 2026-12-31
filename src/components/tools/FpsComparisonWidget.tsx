@@ -259,7 +259,7 @@ export default function FpsComparisonWidget({
           ref={canvasRef}
           width={900}
           height={lanes.length * 64}
-          class="block w-full"
+          class="block w-full touch-pan-y"
           aria-label="Side by side FPS motion comparison"
         />
       </div>
